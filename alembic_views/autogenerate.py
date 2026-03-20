@@ -27,7 +27,8 @@ def reflect_sqlite(
 
 
 def normalise_sqlite(definition: str) -> str:
-    return re.sub(r"^CREATE VIEW \S+ AS ", "", definition, flags=re.I).replace("\n", "")
+    definition = re.sub(r"^CREATE VIEW \S+ AS\s+", "", definition, flags=re.I)
+    return definition.replace("\n", "")
 
 
 def reflect_postgresql(

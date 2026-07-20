@@ -68,7 +68,16 @@ def compare_postgresql(sqla_view: str, db_view: str) -> bool:
     if "UNION" not in db_view and "JOIN" not in db_view:
         table = sqla_view.split()[-1]
         sqla_view = sqla_view.replace(f"{table}.", "")
+        return sqla_view == db_view
 
+    # For a view selecting from multiple tables Postgres keeps the table name in
+    # column clauses but drops the schema qualifier, so a column of a table in a
+    # non-default schema is compiled by SQLAlchemy as "schema.table.column" and
+    # reflected by Postgres as "table.column". Strip the schema qualifier from
+    # three-part column references (the two-part table names in FROM/JOIN clauses
+    # are left intact) on both sides before comparing.
+    sqla_view = re.sub(r"\b\w+\.(\w+\.\w+)", r"\1", sqla_view)
+    db_view = re.sub(r"\b\w+\.(\w+\.\w+)", r"\1", db_view)
     return sqla_view == db_view
 
 
